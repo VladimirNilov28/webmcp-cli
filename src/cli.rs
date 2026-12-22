@@ -24,6 +24,9 @@ USAGE:
 COMMANDS:
   status                      browser, tabs, WebMCP availability
   tabs                        list open web pages (index, id, title, url)
+  tabs new [URL]              open a new tab (about:blank if no URL)
+  tabs focus                  bring the selected tab (--tab) to the front
+  tabs close --tab SEL        close the tab matching SEL (--tab is required)
   tools [NAME]                list WebMCP tools on the selected tab, or one tool's full schema
   call NAME [JSON|@FILE|-]    invoke a tool with a JSON object of arguments
   launch [options]            start Chrome/Edge with remote debugging and WebMCP enabled
@@ -140,6 +143,36 @@ async fn dispatch(argv: Vec<String>) -> Result<i32> {
                 max_bytes,
             })
             .await?;
+            Ok(0)
+        }
+        "tabs" if !pos.is_empty() => {
+            let endpoint = parse_endpoint(&endpoint_raw, g.allow_remote)?;
+            let mut s = Session::connect(&endpoint).await?;
+            let v = match pos[0].as_str() {
+                "new" => s.open_tab(pos.get(1).map(String::as_str)).await?,
+                "focus" => s.focus_tab(g.tab.as_deref()).await?,
+                "close" => {
+                    let sel = g.tab.as_deref().ok_or_else(|| {
+                        Error::Usage("tabs close needs --tab SEL (no default tab is closed)".into())
+                    })?;
+                    s.close_tab(sel).await?
+                }
+                other => {
+                    return Err(Error::Usage(format!(
+                        "unknown tabs subcommand '{other}'; use new, focus or close"
+                    )));
+                }
+            };
+            if g.json {
+                println!("{v}");
+            } else {
+                println!(
+                    "{} [{}] {}",
+                    v["action"].as_str().unwrap_or(""),
+                    v["id"].as_str().unwrap_or(""),
+                    v["url"].as_str().unwrap_or("")
+                );
+            }
             Ok(0)
         }
         "status" | "tabs" | "tools" | "call" => {

@@ -112,6 +112,35 @@ impl Browser {
 
     /// All web-page targets, in the order the browser reports them.
     pub async fn pages(&self) -> Result<Vec<TargetInfo>> {
+        Ok(self
+            .page_targets()
+            .await?
+            .into_iter()
+            .filter(TargetInfo::is_web_page)
+            .collect())
+    }
+
+    /// Resolve a selector for tab-management commands. Unlike `select_tab`, this also
+    /// matches blank tabs (about:blank, which `pages` hides), by id prefix only, so a
+    /// tab created with `tabs new` can be focused or closed.
+    pub async fn find_tab(&self, selector: &str) -> Result<TargetInfo> {
+        let sel = selector.trim().to_lowercase();
+        if !sel.is_empty()
+            && sel.parse::<usize>().is_err()
+            && let Some(t) = self
+                .page_targets()
+                .await?
+                .into_iter()
+                .find(|t| t.id.to_lowercase().starts_with(&sel))
+        {
+            return Ok(t);
+        }
+        let pages = self.pages().await?;
+        Ok(select_tab(&pages, Some(selector))?.clone())
+    }
+
+    /// Every `page`-type target, including blank ones.
+    async fn page_targets(&self) -> Result<Vec<TargetInfo>> {
         let res = self.cdp.call(None, "Target.getTargets", json!({})).await?;
         let infos = res
             .get("targetInfos")
@@ -138,7 +167,6 @@ impl Browser {
                     .unwrap_or("")
                     .to_owned(),
             })
-            .filter(TargetInfo::is_web_page)
             .collect())
     }
 
