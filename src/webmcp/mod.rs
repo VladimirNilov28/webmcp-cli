@@ -7,6 +7,8 @@
 //! complete asynchronously via `WebMCP.toolResponded`; the caller waits with a
 //! deadline and cancels on timeout.
 
+pub mod format;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -15,7 +17,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, oneshot};
 
-use crate::cdp::{Cdp, Event};
+use crate::browser::cdp::{Cdp, Event};
 use crate::error::{Error, Result};
 
 /// A tool registered by the page, as reported by the browser.

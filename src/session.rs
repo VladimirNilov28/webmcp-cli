@@ -10,8 +10,8 @@ use serde_json::{Value, json};
 
 use crate::browser::{Browser, Endpoint, TargetInfo, select_tab};
 use crate::error::{Error, Result};
-use crate::format;
 use crate::webmcp::WebMcpPage;
+use crate::webmcp::format;
 
 pub const DEFAULT_TIMEOUT_MS: u64 = 15_000;
 pub const MAX_TIMEOUT_MS: u64 = 120_000;

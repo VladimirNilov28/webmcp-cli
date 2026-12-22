@@ -1,13 +1,16 @@
 //! Browser discovery and tab selection. Works against any Chromium that exposes
 //! the standard remote-debugging endpoint.
 
+pub mod cdp;
+pub mod http;
+pub mod launch;
+
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::cdp::Cdp;
+use crate::browser::cdp::Cdp;
 use crate::error::{Error, Result};
-use crate::http;
 
 /// Where the browser's DevTools endpoint lives.
 #[derive(Debug, PartialEq, Eq)]

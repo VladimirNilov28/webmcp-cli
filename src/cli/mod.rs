@@ -7,11 +7,12 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use crate::browser::http;
+use crate::browser::launch::{LaunchOpts, launch};
 use crate::browser::parse_endpoint;
 use crate::error::{Error, Result};
-use crate::launch::{LaunchOpts, launch};
+use crate::mcp;
 use crate::session::{DEFAULT_MAX_BYTES, DEFAULT_TIMEOUT_MS, Session};
-use crate::{http, mcp};
 
 const DEFAULT_ENDPOINT: &str = "http://127.0.0.1:9222";
 
