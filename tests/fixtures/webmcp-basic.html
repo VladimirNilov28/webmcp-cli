@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Brower WebMCP fixture</title></head>
+<body>
+<h1>Brower WebMCP fixture</h1>
+<script>
+// Registers three tools: a synchronous one, an async one that honours AbortSignal, and one that throws.
+(async () => {
+  const mc = document.modelContext;
+  if (!mc) return;
+  await mc.registerTool({
+    name: 'add_numbers',
+    description: 'Adds two numbers',
+    inputSchema: { type: 'object', properties: { a: { type: 'number' }, b: { type: 'number' } }, required: ['a', 'b'] },
+    execute: async ({ a, b }) => ({ content: [{ type: 'text', text: String(a + b) }] }),
+  });
+  await mc.registerTool({
+    name: 'slow',
+    description: 'Waits ms milliseconds',
+    inputSchema: { type: 'object', properties: { ms: { type: 'number' } } },
+    execute: async ({ ms }, { signal }) => new Promise((resolve, reject) => {
+      const t = setTimeout(() => resolve({ content: [{ type: 'text', text: 'done ' + ms }] }), ms);
+      signal?.addEventListener('abort', () => { clearTimeout(t); reject(new Error('aborted')); });
+    }),
+  });
+  await mc.registerTool({
+    name: 'boom',
+    description: 'Always throws',
+    inputSchema: { type: 'object' },
+    execute: async () => { throw new Error('kaboom'); },
+  });
+})();
+</script>
+</body>
+</html>
