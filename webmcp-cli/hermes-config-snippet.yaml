@@ -1,0 +1,16 @@
+# Hermes config for the webmcp-cli (brower) skill.
+# Merge under `mcp_servers:` in ~/.hermes/config.yaml, or apply with:
+#   hermes mcp add brower --command brower --args mcp
+# Do not hand-edit config.yaml; verify with `hermes mcp test brower`.
+mcp_servers:
+  brower:
+    command: brower
+    args:
+      - mcp
+    enabled: true
+
+# Optional: point brower at a non-default DevTools endpoint.
+# Global options go before the subcommand, so this becomes:
+#   command: brower
+#   args: ["--cdp", "http://127.0.0.1:9222", "mcp"]
+# (Not tested with mcp mode yet; the default config above is what runs today.)
